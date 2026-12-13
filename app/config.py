@@ -32,6 +32,13 @@ class Config:
     PTERODACTYL_URL = os.getenv("PTERODACTYL_URL", "").rstrip("/")
     PTERODACTYL_API_KEY = os.getenv("PTERODACTYL_API_KEY", "")
 
+    # Outil de sauvegarde (VLAN INTERNAL-APPS) : bouton « Sauvegarder tout » du hub.
+    # URL vide = fonctionnalité désactivée (le bouton n'est pas affiché).
+    BACKUP_API_URL = os.getenv("BACKUP_API_URL", "").rstrip("/")
+    BACKUP_API_TOKEN = os.getenv("BACKUP_API_TOKEN", "")
+    BACKUP_API_TIMEOUT = int(os.getenv("BACKUP_API_TIMEOUT") or 10)
+    BACKUP_API_VERIFY_TLS = _bool("BACKUP_API_VERIFY_TLS", True)
+
     # Module « minijeux » (serveur Minecraft distant, voir app/modules/minigames).
     MINIGAME_VM_PTERODACTYL_ID = os.getenv("MINIGAME_VM_PTERODACTYL_ID", "")
     MINIGAME_VM_HOST = os.getenv("MINIGAME_VM_HOST", "")

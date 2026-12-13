@@ -13,11 +13,14 @@ Routes API JSON
   POST /api/servers/<id>/power        → start/stop/restart/kill
   GET  /api/servers/<id>/allocations  → allocations réseau
   GET  /api/servers/<id>/backups      → liste des sauvegardes
-  POST /api/servers/<id>/backups      → créer une sauvegarde
+  POST /api/servers/<id>/backups      → créer une sauvegarde (sur le panel, un seul serveur)
+  POST /api/backups/run-all           → lancer la sauvegarde de TOUS les serveurs (outil INTERNAL-APPS → Nextcloud)
+  GET  /api/backups/status            → avancement / résultat de cette sauvegarde globale
   POST /api/start, /api/stop          → (legacy)
 """
 from flask import Blueprint, abort, jsonify, redirect, render_template, request, url_for
 
+from .backend.BackupService import BackupService, BackupServiceError
 from .backend.manager import ServerManager
 from .config import Config
 from .helpers import api_route, require_auth
@@ -116,6 +119,31 @@ def get_server_backups(server_id: str):
 @api_route
 def create_server_backup(server_id: str):
     return jsonify(ServerManager.get_server(server_id).create_backup())
+
+
+# ══════════════════════════════════════════════════════════════
+#  API — SAUVEGARDE GLOBALE (outil de sauvegarde interne → Nextcloud)
+# ══════════════════════════════════════════════════════════════
+
+@bp.post("/api/backups/run-all")
+@require_auth("admin", "ServersUses-Access")
+@api_route
+def run_all_backups():
+    try:
+        payload, status = BackupService.start_all()
+    except BackupServiceError as e:
+        return jsonify({"error": str(e)}), e.status
+    return jsonify(payload), status
+
+
+@bp.get("/api/backups/status")
+@require_auth("admin", "ServersUses-Access")
+@api_route
+def run_all_backups_status():
+    try:
+        return jsonify(BackupService.status())
+    except BackupServiceError as e:
+        return jsonify({"error": str(e)}), e.status
 
 
 # ══════════════════════════════════════════════════════════════

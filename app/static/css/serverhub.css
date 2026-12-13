@@ -124,6 +124,31 @@
   background: #2a2118;
 }
 
+/* Sauvegarde globale : bouton secondaire (contour), pulsation douce pendant l'exécution */
+.mc-btn--backup {
+  background: transparent;
+  color: var(--accent, #3b3028);
+  border-color: var(--accent, #3b3028);
+}
+
+.mc-btn--backup:hover:not(:disabled) {
+  background: rgba(59, 48, 40, 0.08);
+}
+
+.mc-btn--backup {
+  white-space: nowrap;
+}
+
+.mc-btn--backup.is-running {
+  opacity: 1; /* reste lisible même désactivé */
+  animation: backup-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes backup-pulse {
+  0%, 100% { background: rgba(184, 137, 59, 0.10); }
+  50% { background: rgba(184, 137, 59, 0.28); }
+}
+
 .mc-btn.loading svg {
   animation: spin 1s linear infinite;
 }

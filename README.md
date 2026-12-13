@@ -40,6 +40,8 @@ app/
 - `/<server_id>` : détail d'un serveur (redirige vers le module minijeux pour ce serveur, sinon 404)
 - `/api/getServers` : liste + ressources live
 - `/api/servers/<id>` (+ `/resources`, `/allocations`, `/backups` en GET ; `/power` et `/backups` en POST)
+- `/api/backups/run-all` (POST) et `/api/backups/status` (GET) : sauvegarde de **tous** les serveurs (bouton « Sauvegarder tout »),
+  voir « Sauvegarde globale » plus bas
 - `/minecraft/minigames/` : gestion du serveur minijeux (module `minigames`)
   - `/minecraft/minigames/api/liste`, `/minecraft/minigames/api/switch` (POST, réponse en streaming)
 
@@ -88,3 +90,15 @@ En production (auth activée) : `WITH_AUTH=true docker compose up -d --build` av
 
 gunicorn tourne avec **1 worker et 8 threads** (`GUNICORN_WORKERS`, `GUNICORN_THREADS`, `GUNICORN_TIMEOUT`) : un switch de
 minijeu dure plusieurs minutes en streaming, et le verrou « un seul switch à la fois » est en mémoire.
+
+## Sauvegarde globale (bouton « Sauvegarder tout »)
+Le bouton de la barre d'outils du hub déclenche l'outil de sauvegarde interne (projet *MinecraftGestion*, VLAN INTERNAL-APPS),
+qui sauvegarde tous les serveurs vers Nextcloud. Le navigateur ne parle qu'à ce site ; c'est le serveur Flask qui appelle
+l'outil (`app/backend/BackupService.py`) avec un jeton, ce qui garde l'adresse interne et le jeton hors de portée du navigateur.
+
+Configuration (`.env`) : `BACKUP_API_URL`, `BACKUP_API_TOKEN` (= `API_TOKEN` de l'outil). `BACKUP_API_URL` vide = bouton masqué.
+Le bouton affiche l'avancement (`Sauvegarde 2/5`, serveur en cours dans l'infobulle) et reste désactivé tant qu'une sauvegarde tourne, y compris si elle a été
+lancée par le cron ou depuis un autre navigateur.
+
+Pare-feu : autoriser uniquement `TCP <API_PORT>` de l'hôte de cette page (DMZ-WEB) vers l'hôte de l'outil (INTERNAL-APPS).
+
